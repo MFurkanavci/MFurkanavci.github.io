@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Muhammet Furkan Avcı — Game Systems Developer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0F1115;
+    --panel:#161A21;
+    --panel-2:#1D222B;
+    --line:#2A2F3A;
+    --line-2:#363D4A;
+    --text:#E7E9EE;
+    --muted:#99A2B1;
+    --faint:#6B7382;
+    --amber:#F2A33C;
+    --amber-dim:rgba(242,163,60,.14);
+    --cyan:#5BD1C7;
+    --cyan-dim:rgba(91,209,199,.12);
+    --maxw:1120px;
+    --display:'Space Grotesk',system-ui,sans-serif;
+    --body:'Inter',system-ui,sans-serif;
+    --mono:'JetBrains Mono',ui-monospace,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--ink);
+    color:var(--text);
+    font-family:var(--body);
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  /* faint instrumentation grid */
+  body::before{
+    content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+    background-image:radial-gradient(circle at 1px 1px, rgba(255,255,255,.035) 1px, transparent 0);
+    background-size:34px 34px;
+    mask-image:linear-gradient(to bottom, rgba(0,0,0,.7), transparent 70%);
+  }
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 28px;position:relative;z-index:1}
+  a{color:inherit;text-decoration:none}
+  ::selection{background:var(--amber);color:#15110A}
+
+  /* ---------- nav ---------- */
+  nav{
+    position:sticky;top:0;z-index:50;
+    backdrop-filter:saturate(140%) blur(10px);
+    background:rgba(15,17,21,.72);
+    border-bottom:1px solid var(--line);
+  }
+  .nav-in{display:flex;align-items:center;justify-content:space-between;height:60px}
+  .brand{font-family:var(--mono);font-size:13px;letter-spacing:.02em;color:var(--text)}
+  .brand b{color:var(--amber);font-weight:500}
+  .nav-links{display:flex;gap:26px}
+  .nav-links a{font-family:var(--mono);font-size:12.5px;color:var(--muted);transition:color .2s}
+  .nav-links a:hover{color:var(--text)}
+  .nav-links a:focus-visible{outline:2px solid var(--amber);outline-offset:4px;border-radius:2px}
+
+  /* ---------- eyebrow / section heads ---------- */
+  .eyebrow{
+    font-family:var(--mono);font-size:12px;letter-spacing:.06em;
+    color:var(--amber);text-transform:lowercase;
+    display:flex;align-items:center;gap:10px;margin-bottom:18px;
+  }
+  .eyebrow::before{content:"//";color:var(--faint)}
+  section{padding:84px 0;border-top:1px solid var(--line)}
+  section:first-of-type{border-top:none}
+
+  /* ---------- hero ---------- */
+  .hero{padding:96px 0 90px;border-top:none}
+  .hero .eyebrow{color:var(--cyan)}
+  h1{
+    font-family:var(--display);font-weight:700;
+    font-size:clamp(2.5rem,6.4vw,4.6rem);
+    line-height:1.02;letter-spacing:-.025em;
+    max-width:14ch;
+  }
+  h1 .hl{color:var(--amber)}
+  .lead{
+    color:var(--muted);font-size:clamp(1.02rem,1.6vw,1.22rem);
+    max-width:56ch;margin-top:24px;
+  }
+  .telemetry{
+    margin-top:46px;display:grid;
+    grid-template-columns:repeat(4,1fr);
+    border:1px solid var(--line);border-radius:10px;overflow:hidden;
+  }
+  .tcell{padding:18px 20px;border-right:1px solid var(--line);background:var(--panel)}
+  .tcell:last-child{border-right:none}
+  .tcell .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;color:var(--faint);text-transform:uppercase}
+  .tcell .v{font-family:var(--display);font-weight:600;font-size:1.42rem;margin-top:8px;letter-spacing:-.01em}
+  .tcell .v small{font-size:.8rem;color:var(--muted);font-weight:500}
+
+  /* ---------- highlights ---------- */
+  .hl-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+  .hcard{
+    background:var(--panel);border:1px solid var(--line);border-radius:12px;
+    padding:24px 24px 26px;transition:border-color .25s,transform .25s;
+  }
+  .hcard:hover{border-color:var(--line-2);transform:translateY(-3px)}
+  .hcard .tag{font-family:var(--mono);font-size:11px;color:var(--cyan);letter-spacing:.04em}
+  .hcard h3{font-family:var(--display);font-weight:600;font-size:1.24rem;margin:12px 0 8px;letter-spacing:-.01em}
+  .hcard p{color:var(--muted);font-size:.95rem}
+
+  /* ---------- work ---------- */
+  .proj{
+    background:var(--panel);border:1px solid var(--line);border-radius:14px;
+    overflow:hidden;margin-bottom:28px;transition:border-color .25s;
+  }
+  .proj:hover{border-color:var(--line-2)}
+  .proj-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}
+  .proj:nth-child(even) .media{order:2}
+  .media{
+    position:relative;background:var(--panel-2);min-height:300px;
+    border-right:1px solid var(--line);
+    display:flex;align-items:center;justify-content:center;
+    background-image:repeating-linear-gradient(135deg, rgba(255,255,255,.018) 0 12px, transparent 12px 24px);
+  }
+  .proj:nth-child(even) .media{border-right:none;border-left:1px solid var(--line)}
+  .media img{width:100%;height:100%;object-fit:cover;display:block}
+  .media .ph{font-family:var(--mono);font-size:12px;color:var(--faint);text-align:center;letter-spacing:.04em;padding:0 20px}
+  .media .ph b{display:block;color:var(--muted);margin-bottom:6px;font-weight:500}
+  .proj-body{padding:34px 36px}
+  .chiprow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px}
+  .status{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;padding:4px 9px;border-radius:5px;text-transform:uppercase}
+  .s-nda{color:var(--amber);background:var(--amber-dim);border:1px solid rgba(242,163,60,.4)}
+  .s-dev{color:var(--cyan);background:var(--cyan-dim);border:1px solid rgba(91,209,199,.35)}
+  .s-ship{color:#15110A;background:var(--amber);font-weight:500}
+  .s-proto{color:var(--faint);border:1px solid var(--line-2)}
+  .pid{font-family:var(--mono);font-size:11px;color:var(--faint);margin-left:auto}
+  .proj-body h2{font-family:var(--display);font-weight:700;font-size:1.7rem;letter-spacing:-.02em;line-height:1.1}
+  .role{font-family:var(--mono);font-size:12px;color:var(--muted);margin-top:8px}
+  .proj-body .desc{color:var(--muted);margin-top:16px;font-size:.98rem}
+  .note{
+    margin-top:16px;padding:12px 14px;border-left:2px solid var(--amber);
+    background:rgba(242,163,60,.05);font-size:.9rem;color:var(--muted);border-radius:0 6px 6px 0;
+  }
+  .note b{color:var(--text);font-weight:600}
+  .sys{margin-top:20px}
+  .sys .sk{font-family:var(--mono);font-size:10.5px;color:var(--faint);letter-spacing:.08em;text-transform:uppercase;margin-bottom:10px}
+  .sys ul{list-style:none;display:flex;flex-wrap:wrap;gap:7px}
+  .sys li{font-family:var(--mono);font-size:11.5px;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:5px 9px;background:var(--ink)}
+
+  /* ---------- more / prototypes ---------- */
+  .more-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .mcard{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:24px;transition:border-color .25s,transform .25s;display:flex;flex-direction:column}
+  .mcard:hover{border-color:var(--line-2);transform:translateY(-3px)}
+  .mcard h3{font-family:var(--display);font-weight:600;font-size:1.18rem;margin:14px 0 4px;letter-spacing:-.01em}
+  .mcard .role{margin-top:2px}
+  .mcard p{color:var(--muted);font-size:.92rem;margin-top:12px;flex:1}
+
+  /* ---------- contact ---------- */
+  .contact{text-align:left}
+  .contact h2{font-family:var(--display);font-weight:700;font-size:clamp(1.8rem,4vw,2.8rem);letter-spacing:-.02em;max-width:18ch}
+  .contact p{color:var(--muted);margin-top:16px;max-width:48ch}
+  .btn{
+    display:inline-block;margin-top:28px;font-family:var(--mono);font-size:13px;
+    color:#15110A;background:var(--amber);padding:13px 22px;border-radius:8px;
+    transition:transform .2s,filter .2s;
+  }
+  .btn:hover{transform:translateY(-2px);filter:brightness(1.06)}
+  .btn:focus-visible{outline:2px solid var(--cyan);outline-offset:4px}
+  .links{margin-top:28px;display:flex;flex-wrap:wrap;gap:22px}
+  .links a{font-family:var(--mono);font-size:12.5px;color:var(--muted);transition:color .2s;border-bottom:1px solid transparent;padding-bottom:2px}
+  .links a:hover{color:var(--amber);border-color:var(--amber)}
+
+  footer{border-top:1px solid var(--line);padding:30px 0;font-family:var(--mono);font-size:11.5px;color:var(--faint)}
+  .foot-in{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+
+  /* ---------- reveal ---------- */
+  .reveal{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease}
+  .reveal.in{opacity:1;transform:none}
+
+  /* ---------- responsive ---------- */
+  @media(max-width:860px){
+    .telemetry{grid-template-columns:repeat(2,1fr)}
+    .tcell:nth-child(2){border-right:none}
+    .tcell:nth-child(1),.tcell:nth-child(2){border-bottom:1px solid var(--line)}
+    .hl-grid{grid-template-columns:1fr}
+    .proj-in{grid-template-columns:1fr}
+    .media{min-height:200px;border-right:none;border-bottom:1px solid var(--line);order:1!important}
+    .proj:nth-child(even) .media{border-left:none}
+    .more-grid{grid-template-columns:1fr}
+    .nav-links{gap:18px}
+  }
+  @media(max-width:520px){
+    .wrap{padding:0 18px}
+    .nav-links a:not(:last-child){display:none}
+    .proj-body{padding:26px 22px}
+  }
+  @media(prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    .reveal{opacity:1;transform:none;transition:none}
+    .hcard:hover,.mcard:hover,.btn:hover{transform:none}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap nav-in">
+    <div class="brand">MUHAMMET FURKAN <b>AVCI</b></div>
+    <div class="nav-links">
+      <a href="#highlights">highlights</a>
+      <a href="#work">work</a>
+      <a href="#about">about</a>
+      <a href="#contact">contact</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ============ HERO ============ -->
+<header class="wrap hero">
+  <div class="eyebrow">systems-first game developer</div>
+  <h1>Game systems, <span class="hl">engineered to hold.</span></h1>
+  <p class="lead">Tech Lead and hands-on game developer with 8+ years turning hard mechanics into systems that ship — data-driven frameworks, multithreaded real-time pipelines, and gameplay that stays at frame budget.</p>
+
+  <div class="telemetry">
+    <div class="tcell"><div class="k">Experience</div><div class="v">8+ <small>yrs</small></div></div>
+    <div class="tcell"><div class="k">Frame budget</div><div class="v">120 <small>fps · locked</small></div></div>
+    <div class="tcell"><div class="k">Peak throughput</div><div class="v">≈22M <small>data/sec</small></div></div>
+    <div class="tcell"><div class="k">Focus</div><div class="v" style="font-size:1.02rem;line-height:1.4">systems · tools<br>architecture</div></div>
+  </div>
+</header>
+
+<!-- ============ HIGHLIGHTS ============ -->
+<section id="highlights">
+  <div class="wrap">
+    <div class="eyebrow reveal">engineering highlights</div>
+    <div class="hl-grid">
+      <div class="hcard reveal">
+        <div class="tag">multithreading</div>
+        <h3>≈22M data points / second</h3>
+        <p>A simulation that runs on its own thread, processing millions of data points per second while the game stays locked at 120 fps.</p>
+      </div>
+      <div class="hcard reveal">
+        <div class="tag">simulation</div>
+        <h3>Off-screen combat model</h3>
+        <p>A pure-math model that keeps resolving battles while you're away — HP loss, surviving enemies, night progression, all without the scene loaded.</p>
+      </div>
+      <div class="hcard reveal">
+        <div class="tag">tooling</div>
+        <h3>Data-driven, code-free authoring</h3>
+        <p>Achievements, heroes, skills and items built entirely in data — composable rule graphs and ScriptableObjects, no scripting required.</p>
+      </div>
+      <div class="hcard reveal">
+        <div class="tag">rendering</div>
+        <h3>A game inside a game</h3>
+        <p>A 2D game rendered through a pixel-perfect camera onto a working PC screen inside a first-person 3D world — no scene swap.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ WORK ============ -->
+<section id="work">
+  <div class="wrap">
+    <div class="eyebrow reveal">selected work</div>
+
+    <!-- Conquerline -->
+    <article class="proj reveal">
+      <div class="proj-in">
+        <div class="media"><div class="ph"><b>screenshot / gif</b>Conquerline — add media</div></div>
+        <div class="proj-body">
+          <div class="chiprow">
+            <a class="status s-ship" href="https://store.steampowered.com/app/4166870/Conquerline/" target="_blank" rel="noopener" style="text-decoration:none">on Steam ↗</a>
+            <span class="status s-dev">coming soon · early access</span>
+            <span class="pid">PROJ · 2D / PC</span>
+          </div>
+          <h2>Conquerline</h2>
+          <div class="role">Originator, Lead Developer &amp; Designer · Hi-Five Games</div>
+          <p class="desc">A 2D strategy game in the lineage of Age of War, rebuilt around systems of my own design. The headline is the AI. I replaced the original time-based, non-realistic model with a full decision pipeline — Snapshot → Evaluation → Analysis → Advisor → Prioritization → Director → Information → Action, where every system the player can use has its own director. It doesn't cheat: it reasons only from what an opponent could actually see — it can't read your money, doesn't know your special until you use it, and estimates timing rather than seeing it. Raising the difficulty never inflates enemy stats; instead it makes the AI more tactical, switching between four orientations — Aggressive, Defensive, Balanced, Greedy — to fit the moment.</p>
+          <div class="note"><b>Beyond the AI.</b> A building mechanic where units depend on structures — no building, no unit of that type; age transitions that reshape units, UI, environment and music together; and per-age edict powers where you choose one of at least three. A 1v1 PvP mode is planned, with netcode built on a variable-level event bus: only raw ints and strings cross the wire, so each side interprets them locally and stays ping-free.</div>
+          <div class="sys">
+            <div class="sk">systems</div>
+            <ul>
+              <li>director-based AI pipeline</li><li>no-cheat information model</li><li>tactical difficulty</li>
+              <li>4 AI orientations</li><li>building → unit dependency</li><li>per-age edict powers (1 of 3)</li>
+              <li>full age transitions · UI / env / audio</li><li>variable-level netcode bus</li><li>object pooling</li>
+              <li>buff-outline shader</li><li>resolution-adaptive UI</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- Space Shooter -->
+    <article class="proj reveal">
+      <div class="proj-in">
+        <div class="media"><div class="ph"><b>screenshot / gif</b>space shooter — add media</div></div>
+        <div class="proj-body">
+          <div class="chiprow">
+            <span class="status s-nda">under NDA</span>
+            <span class="status s-dev">in production</span>
+            <span class="pid">PROJ · 3D / PC</span>
+          </div>
+          <h2>Space Shooter</h2>
+          <div class="role">Originator &amp; Lead Developer · Hi-Five Games</div>
+          <p class="desc">A 3D space shooter built on an event-driven core. The simulation runs on a dedicated thread — at peak it processes about 22 million data points per second while the game holds a locked 120 fps. A real-time, physics-accurate pipeline does the heavy lifting: multi-layer decomposition, semantic event detection and EMA-based smoothing feed a centralized enemy-movement system and six global camera shaders that react live.</p>
+          <div class="note"><b>From idea to product.</b> Originally my 2018 concept, shelved when Unity couldn't carry it. Rebuilt from scratch in 2022 with new systems, then brought into the studio through an equity partnership — where I now lead its development. A patent is in progress.</div>
+          <div class="sys">
+            <div class="sk">systems</div>
+            <ul>
+              <li>multithreaded simulation</li><li>EventBus</li><li>real-time filtering · EMA</li>
+              <li>multi-layer decomposition</li><li>semantic event detection</li><li>centralized enemy movement</li>
+              <li>6 global camera shaders</li><li>pixel · selective color · outline</li><li>crew slots</li>
+              <li>UI drag-drop</li><li>locked 120 fps</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- NexusEngine -->
+    <article class="proj reveal">
+      <div class="proj-in">
+        <div class="media"><div class="ph"><b>screenshot / gif</b>NexusEngine editor — add media</div></div>
+        <div class="proj-body">
+          <div class="chiprow">
+            <span class="status s-dev">in development</span>
+            <span class="pid">FRAMEWORK · Unity</span>
+          </div>
+          <h2>NexusEngine</h2>
+          <div class="role">Solo · Framework &amp; Editor Tooling</div>
+          <p class="desc">A data-driven framework for building games without touching code. Heroes, skills and items are authored entirely in ScriptableObjects and slot into the system through a typed field/variable mapping — so a new skill needs no extra scripting. Items ship with working recipe, inventory and market systems. It leans hard on custom editor tooling: one-click hero / skill / item creation, search and list every object by name, id or type, auto-created folder paths, and context-aware hidden fields. ARPG / MOBA come to mind first, but the structure serves many genres — the goal is making games, and letting others make them, from data and assets alone.</p>
+          <div class="note"><b>Where the foundation was laid.</b> This is where I learned almost all of Unity (~2020) — and why my systems hold up today. I build each one knowing every detail, down to how I brief it. Inspired by Enfo's Team Survival, a Warcraft III custom mode.</div>
+          <div class="sys">
+            <div class="sk">systems</div>
+            <ul>
+              <li>SO-authored Hero / Skill / Item</li><li>typed field mapping</li><li>recipe + inventory + market</li>
+              <li>editor: one-click create</li><li>SO search by id / type</li><li>auto folder paths</li><li>hideable fields</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- The Achievement Game -->
+    <article class="proj reveal">
+      <div class="proj-in">
+        <div class="media"><div class="ph"><b>screenshot / gif</b>The Achievement Game — add media</div></div>
+        <div class="proj-body">
+          <div class="chiprow">
+            <span class="status s-dev">in development</span>
+            <span class="pid">PROJ · 3D / PC</span>
+          </div>
+          <h2>The Achievement Game</h2>
+          <div class="role">Solo · Design &amp; Engineering</div>
+          <p class="desc">A first-person, achievement-driven game with a deliberately absurd surface and a serious spine. Every achievement is a data-driven condition graph — 21 event types, 15 composable node types (AND / OR / NOT plus a custom-code escape hatch), all ScriptableObject-based, so new achievements need no code. A clean Event → State → Unlock pipeline with separate run-time and persistent state, weight-based drag physics, zones, an "eat" mechanic, and a Steam abstraction underneath.</p>
+          <div class="note"><b>And the jokes.</b> A volume slider you fling like a slingshot, a quit button that shrinks and runs from your cursor, a fake "monitor died" effect, and achievements for absurd resolutions like 69×420 — comedy on top of real systems.</div>
+          <div class="sys">
+            <div class="sk">systems</div>
+            <ul>
+              <li>data-driven rule engine</li><li>EventBus · 21 events</li><li>15 composable nodes</li>
+              <li>run / meta state split</li><li>unlockable abilities</li><li>drag physics + eat</li>
+              <li>zones</li><li>JSON save</li><li>Steam gateway</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- Incantarus: Lone Tower -->
+    <article class="proj reveal">
+      <div class="proj-in">
+        <div class="media"><div class="ph"><b>screenshot / gif</b>Incantarus: Lone Tower — add media</div></div>
+        <div class="proj-body">
+          <div class="chiprow">
+            <span class="status s-dev">in development</span>
+            <span class="pid">PROJ · 2D pixel</span>
+          </div>
+          <h2>Incantarus: Lone Tower</h2>
+          <div class="role">Solo · Systems &amp; Design</div>
+          <p class="desc">A 2D tower-defense / RPG hybrid — and a game within a game: it runs on an in-world PC inside The Achievement Game, rendered through a pixel-perfect camera to a RenderTexture on the screen, with no scene swap. The standout is its off-screen simulation: leave a chapter and a pure-math model keeps resolving combat — HP loss, surviving enemies, night progression — while smelters and crafters keep working. On top sits a juicy combat layer with multi-type turrets and analytical DPS.</p>
+          <div class="sys">
+            <div class="sk">systems</div>
+            <ul>
+              <li>off-screen / idle simulation</li><li>render-texture nested game</li><li>analytical-DPS turrets</li>
+              <li>Tesla / bomber / manual</li><li>damage types + pooled numbers</li><li>XP magnet + pool</li>
+              <li>proximity-merge shards</li><li>day / night cycle</li><li>hit flash (MPB)</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- ============ EARLIER WORK ============ -->
+<section id="earlier">
+  <div class="wrap">
+    <div class="eyebrow reveal">earlier work &amp; prototypes</div>
+    <div class="more-grid">
+
+      <div class="mcard reveal">
+        <div class="chiprow"><span class="status s-ship">shipped 2018</span><span class="pid">Google Play</span></div>
+        <h3>Bwup!</h3>
+        <div class="role">Solo · first shipped game</div>
+        <p>My first game, built solo in two weeks in late 2017 — art included. Two magnet-linked balls climb endlessly while obstacles fall; every tap splits them apart, and steady tapping holds them open to thread the gaps. I'd reinvented object pooling here without knowing the name — three of each obstacle, recycled and repositioned off-screen.</p>
+      </div>
+
+      <div class="mcard reveal">
+        <div class="chiprow"><span class="status s-proto">prototype</span><span class="pid">Mobile</span></div>
+        <h3>Hope of Light</h3>
+        <div class="role">Solo · light-puzzle</div>
+        <p>A level-based light puzzle. A ray reflects off its angle of incidence — thousands of bounces deep — and reacts to what it hits: mirrors reflect by angle, solids absorb, glass refracts, with particles firing at every bend. The core system was complete; shelved before level design and art.</p>
+      </div>
+
+      <div class="mcard reveal">
+        <div class="chiprow"><span class="status s-proto">prototype</span><span class="pid">Mobile → PC</span></div>
+        <h3>Maze Hunter</h3>
+        <div class="role">Solo · procedural maze</div>
+        <p>A pitch-black, procedurally generated maze lit only by a single sphere whose color and intensity shift with its energy. Isometric 3D with real-time shadows; find the path, energy pickups, key and door before time runs out — placement filtered by room type, so the key only spawns in a dead-end. Shelved in 2018 when real-time shadows tanked on most phones. Today I'd write a depth-based shader for it.</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ============ WHO I AM ============ -->
+<section id="about">
+  <div class="wrap">
+    <div class="eyebrow reveal">who i am</div>
+    <h2 class="reveal" style="font-family:var(--display);font-weight:700;font-size:clamp(1.7rem,4vw,2.6rem);letter-spacing:-.02em;line-height:1.12;max-width:20ch;margin:0">A builder who'd rather invent the system than import it.</h2>
+    <div class="reveal" style="max-width:64ch;margin-top:24px;color:var(--muted);font-size:1rem">
+      <p style="margin-bottom:16px">I write systems from scratch instead of reaching for ready-made packages — I even wrote, documented and tooled my own tweening library for the team. Everything I build, I understand down to the last detail: when I brief an AI I specify the structure, the algorithm, the optimization — never "just write me something generic." That discipline is why my systems hold. My whole approach is to evolve what I learn rather than copy it — every project starts from <em>"what does this really do, and how else could it work?"</em> The range backs it up: natural-language processing built from scratch in C#, machine-learning and computer-vision side builds, a C++ DLL bridge into Unity — all in service of games.</p>
+      <p style="margin-bottom:16px">I've been playing since Atari in the early 2000s — Vice City and Max Payne through a thousand hours of Skyrim and years of WoW, plus a daily diet of new releases through the people who stream them. I learned English from games. I don't just play them; I read how they're built. That designer's eye sits behind the systems.</p>
+      <p style="margin:0">Away from code I've spent five-plus years as a Dungeon Master and built Incantarus — my own universe, written from its genesis, where I've run several campaigns (Lone Tower lives in its post-apocalyptic parallel). Worldbuilding, homebrew systems, the business side: all part of how I think about games. The goal at the end of all this is a body of work distinctive enough that someone can look at a mechanic and say, <em>"that was definitely made by MFA."</em></p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CONTACT ============ -->
+<section id="contact" class="contact">
+  <div class="wrap">
+    <div class="eyebrow reveal">get in touch</div>
+    <h2 class="reveal">Building serious systems for games that ship.</h2>
+    <p class="reveal">Open to conversations about gameplay systems, tools, and architecture roles.</p>
+    <a class="btn reveal" href="mailto:furkanavci25@gmail.com">furkanavci25@gmail.com</a>
+    <div class="links reveal">
+      <a href="https://github.com/MFurkanavci" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://linkedin.com/in/mfavci" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="#" target="_blank" rel="noopener">itch.io — add link</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot-in">
+    <span>MUHAMMET FURKAN AVCI · Tech Lead / Lead Game Developer</span>
+    <span id="yr"></span>
+  </div>
+</footer>
+
+<script>
+  document.getElementById('yr').textContent = '© ' + new Date().getFullYear();
+  (function(){
+    var els = document.querySelectorAll('.reveal');
+    if(!('IntersectionObserver' in window)){els.forEach(function(e){e.classList.add('in')});return;}
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){ if(en.isIntersecting){en.target.classList.add('in'); io.unobserve(en.target);} });
+    },{threshold:.12});
+    els.forEach(function(e){io.observe(e)});
+  })();
+</script>
+</body>
+</html>
